@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longevity Framework — Frederick Jonckheere</title>
+<style>
+  :root {
+    --purple-50: #EEEDFE; --purple-200: #AFA9EC; --purple-400: #7F77DD; --purple-600: #534AB7; --purple-800: #3C3489; --purple-900: #26215C;
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-200: #5DCAA5; --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+    --amber-50: #FAEEDA; --amber-100: #FAC775; --amber-200: #EF9F27; --amber-600: #854F0B; --amber-800: #633806; --amber-900: #412402;
+    --blue-50: #E6F1FB; --blue-100: #B5D4F4; --blue-200: #85B7EB; --blue-600: #185FA5; --blue-800: #0C447C; --blue-900: #042C53;
+    --coral-50: #FAECE7; --coral-100: #F5C4B3; --coral-200: #F0997B; --coral-600: #993C1D; --coral-800: #712B13; --coral-900: #4A1B0C;
+    --gray-50: #F1EFE8; --gray-200: #B4B2A9; --gray-600: #5F5E5A; --gray-800: #444441;
+    --green-50: #EAF3DE; --green-100: #C0DD97; --green-600: #3B6D11; --green-800: #27500A;
+    --text: #1a1a18;
+    --text-secondary: #4a4a46;
+    --text-tertiary: #888780;
+    --border: rgba(0,0,0,0.1);
+    --border-light: rgba(0,0,0,0.06);
+    --bg: #f8f7f4;
+    --card-bg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --purple-50: #26215C; --purple-200: #534AB7; --purple-800: #CECBF6; --purple-900: #EEEDFE;
+      --teal-50: #04342C; --teal-100: #1D9E75; --teal-200: #5DCAA5; --teal-800: #9FE1CB;
+      --amber-50: #412402; --amber-100: #854F0B; --amber-200: #BA7517; --amber-800: #FAC775;
+      --blue-50: #042C53; --blue-100: #185FA5; --blue-200: #378ADD; --blue-800: #B5D4F4;
+      --coral-50: #4A1B0C; --coral-100: #993C1D; --coral-200: #D85A30; --coral-800: #F5C4B3;
+      --gray-50: #2C2C2A; --gray-200: #5F5E5A; --gray-600: #B4B2A9; --gray-800: #D3D1C7;
+      --text: #e8e6e0; --text-secondary: #b0ae a6; --text-tertiary: #6e6c65;
+      --text-secondary: #a8a69e; --text-tertiary: #6e6c65;
+      --border: rgba(255,255,255,0.1); --border-light: rgba(255,255,255,0.05);
+      --bg: #1c1c1a; --card-bg: #242422;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 32px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Page header */
+  .page-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .page-header h1 { font-size: 26px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .page-header p { font-size: 14px; color: var(--text-tertiary); }
+
+  /* Section titles */
+  .section-title {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--text-tertiary);
+    margin-bottom: 12px; margin-top: 36px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 0.5px; background: var(--border); }
+
+  /* Connector */
+  .connector { text-align: center; color: var(--text-tertiary); font-size: 20px; margin: 8px 0; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 0.5px solid var(--border);
+    padding: 18px 20px;
+  }
+  .card-label {
+    font-size: 10px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.09em; opacity: 0.55; display: block; margin-bottom: 6px;
+  }
+  .card h2 { font-size: 17px; font-weight: 500; margin-bottom: 5px; }
+  .card h3 { font-size: 12px; font-weight: 500; margin-bottom: 4px; margin-top: 10px; }
+  .card p { font-size: 13px; color: var(--text-secondary); }
+  .divider { height: 0.5px; background: var(--border-light); margin: 12px 0; }
+
+  ul { list-style: none; padding: 0; }
+  ul li { font-size: 12px; line-height: 1.7; padding-left: 12px; position: relative; color: var(--text-secondary); }
+  ul li::before { content: '–'; position: absolute; left: 0; color: var(--text-tertiary); }
+
+  /* Layout helpers */
+  .row { display: flex; gap: 12px; align-items: stretch; }
+  .layer { display: flex; gap: 14px; align-items: stretch; }
+  .layer-label {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 10px; font-weight: 500; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    min-width: 18px; display: flex; align-items: center; justify-content: center;
+  }
+  .layer-content { flex: 1; display: flex; gap: 12px; }
+
+  /* North Star */
+  .ns { background: var(--purple-50); border-color: var(--purple-200); text-align: center; padding: 22px 24px; }
+  .ns .card-label { color: var(--purple-600); }
+  .ns h2 { color: var(--purple-800); font-size: 20px; }
+  .ns p { color: var(--purple-600); font-size: 13px; margin-top: 4px; }
+
+  /* Objective 1 */
+  .obj-a { background: var(--teal-50); border-color: var(--teal-200); flex: 1.2; }
+  .obj-a .card-label { color: var(--teal-600); }
+  .obj-a h2 { color: var(--teal-800); }
+  .obj-a h3 { color: var(--teal-600); }
+
+  /* Objective 2 */
+  .obj-b { background: var(--amber-50); border-color: var(--amber-200); flex: 0.8; }
+  .obj-b .card-label { color: var(--amber-600); }
+  .obj-b h2 { color: var(--amber-800); }
+  .obj-b h3 { color: var(--amber-600); }
+
+  /* Strategy */
+  .str { background: var(--coral-50); border-color: var(--coral-200); }
+  .str .card-label { color: var(--coral-600); }
+  .str h3 { color: var(--coral-800); font-size: 12px; font-weight: 500; margin-bottom: 4px; margin-top: 0; }
+  .str-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+  .str-item {
+    padding: 12px 13px; border-radius: 9px;
+    background: rgba(216,90,48,0.06); border: 0.5px solid rgba(216,90,48,0.18);
+  }
+
+  /* Tactics */
+  .tac { background: var(--blue-50); border-color: var(--blue-200); }
+  .tac .card-label { color: var(--blue-600); }
+  .tac h3 { color: var(--blue-800); font-size: 12px; font-weight: 500; margin-bottom: 4px; margin-top: 0; }
+  .tac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+  .tac-item {
+    padding: 12px 13px; border-radius: 9px;
+    background: rgba(55,138,221,0.06); border: 0.5px solid rgba(55,138,221,0.18);
+  }
+
+  /* Review cadence */
+  .rc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rc-item { border-radius: 10px; border: 0.5px solid; padding: 14px; }
+  .rc-item h3 { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .rc-item .rc-sub { font-size: 11px; color: var(--text-tertiary); margin-bottom: 10px; display: block; }
+  .rc-badge {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 7px; border-radius: 4px; margin-bottom: 8px;
+  }
+
+  .rc-daily { background: var(--teal-50); border-color: var(--teal-200); }
+  .rc-daily h3 { color: var(--teal-800); }
+  .rc-daily .rc-badge { background: var(--teal-100); color: var(--teal-800); }
+
+  .rc-weekly { background: var(--blue-50); border-color: var(--blue-200); }
+  .rc-weekly h3 { color: var(--blue-800); }
+  .rc-weekly .rc-badge { background: var(--blue-100); color: var(--blue-800); }
+
+  .rc-quarterly { background: var(--amber-50); border-color: var(--amber-200); }
+  .rc-quarterly h3 { color: var(--amber-800); }
+  .rc-quarterly .rc-badge { background: var(--amber-100); color: var(--amber-800); }
+
+  .rc-annual { background: var(--purple-50); border-color: var(--purple-200); }
+  .rc-annual h3 { color: var(--purple-800); }
+  .rc-annual .rc-badge { background: var(--purple-200); color: var(--purple-800); }
+
+  .note-box {
+    margin-top: 10px; padding: 8px 10px; border-radius: 7px;
+    background: rgba(0,0,0,0.04); border: 0.5px solid var(--border-light);
+    font-size: 11px; color: var(--text-secondary); font-style: italic; line-height: 1.5;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center; margin-top: 48px; padding-top: 24px;
+    border-top: 0.5px solid var(--border);
+    font-size: 11px; color: var(--text-tertiary);
+  }
+
+  @media (max-width: 700px) {
+    .str-grid, .tac-grid { grid-template-columns: 1fr 1fr; }
+    .rc-grid { grid-template-columns: 1fr 1fr; }
+    .layer-content, .row { flex-direction: column; }
+  }
+  @media (max-width: 480px) {
+    .str-grid, .tac-grid, .rc-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Longevity Framework</h1>
+  <p>Frederick Jonckheere · Why → What → How → Daily → Review</p>
+</div>
+
+<!-- WHY -->
+<div class="section-title">Why — North Star</div>
+<div class="layer">
+  <div class="layer-label">Why</div>
+  <div class="layer-content">
+    <div class="card ns">
+      <span class="card-label">North Star</span>
+      <h2>Kicking ass in my nineties &amp; Building an H³ Family</h2>
+      <p>Purpose-driven longevity — physical, mental, emotional &amp; spiritual reserves · Hungry · Humble · Happy</p>
+    </div>
+  </div>
+</div>
+
+<div class="connector">↓</div>
+
+<!-- WHAT -->
+<div class="section-title">What — 2 Objectives</div>
+<div class="layer">
+  <div class="layer-label">What</div>
+  <div class="layer-content">
+
+    <div class="card obj-a">
+      <span class="card-label">Objective 1</span>
+      <h2>Kicking ass in my nineties</h2>
+      <p style="margin-bottom:10px;">Build four reserves — still thriving at 90</p>
+
+      <h3>Physical reserve</h3>
+      <ul>
+        <li>VO2max · grip strength · posture · movement</li>
+        <li>Bone density · muscle mass · metabolic health</li>
+        <li>Fall prevention · stability · explosive power</li>
+      </ul>
+      <div class="divider"></div>
+      <h3>Mental reserve</h3>
+      <ul>
+        <li>Sharp cognitive function · continuous learning</li>
+        <li>Problem solving · adapt to new challenges</li>
+        <li>Central flexibility · open to change</li>
+      </ul>
+      <div class="divider"></div>
+      <h3>Emotional reserve</h3>
+      <ul>
+        <li>Deep relationships</li>
+        <li>Resilience · handle loss, danger, adversity</li>
+        <li>Emotional regulation · respond (not react)</li>
+        <li>Capacity for joy</li>
+      </ul>
+      <div class="divider"></div>
+      <h3>Spiritual reserve</h3>
+      <ul>
+        <li>Sense of meaning · peace with mortality</li>
+        <li>Wisdom to pass on to next generation</li>
+        <li>Philosophical grounding · Stoicism, presence, acceptance</li>
+      </ul>
+    </div>
+
+    <div class="card obj-b">
+      <span class="card-label">Objective 2</span>
+      <h2>Building an H³ Family</h2>
+      <p style="margin-bottom:10px;">Raise children who are Hungry · Humble · Happy</p>
+      <h3>Hungry</h3>
+      <ul>
+        <li>Ambitious, goal-oriented, intellectually curious</li>
+        <li>Willing to work hard · embrace challenges</li>
+      </ul>
+      <div class="divider"></div>
+      <h3>Humble</h3>
+      <ul>
+        <li>Grounded, grateful · servant leadership mindset</li>
+        <li>Respectful · acknowledge limitations</li>
+      </ul>
+      <div class="divider"></div>
+      <h3>Happy</h3>
+      <ul>
+        <li>Optimistic, resilient in adversity</li>
+        <li>Connected to loved ones</li>
+        <li>Guided by simple things</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<div class="connector">↓</div>
+
+<!-- HOW -->
+<div class="section-title">How — 6 Strategic Principles</div>
+<div class="layer">
+  <div class="layer-label">How</div>
+  <div class="layer-content">
+    <div class="card str">
+      <span class="card-label">6 Strategic Principles</span>
+      <div class="str-grid">
+        <div class="str-item">
+          <h3>1. Train for the marginal decade</h3>
+          <ul>
+            <li>Build strength across all domains today to preserve independence at 90</li>
+            <li>Always leave from a position of strength</li>
+          </ul>
+        </div>
+        <div class="str-item">
+          <h3>2. Leverage the compound effect</h3>
+          <ul>
+            <li>Now → bone density, cardiovascular base, deep relationships</li>
+            <li>1% better each day = 37× better in a year</li>
+            <li>Small daily habits → massive results</li>
+          </ul>
+        </div>
+        <div class="str-item">
+          <h3>3. Measure what matters</h3>
+          <ul>
+            <li>Objective KPIs per domain</li>
+            <li>Daily · Weekly · Quarterly · Annual tracking</li>
+            <li>Red/Yellow KPIs → adjust tactics</li>
+          </ul>
+        </div>
+        <div class="str-item">
+          <h3>4. Model the behavior</h3>
+          <ul>
+            <li>Kids learn from what you DO, not what you say</li>
+            <li>They see: workout mindset, curiosity, resilience, handling struggles</li>
+          </ul>
+        </div>
+        <div class="str-item">
+          <h3>5. Build optionality</h3>
+          <ul>
+            <li>More reserves → more options → less stress → better decisions → better life</li>
+            <li>Wealth = freedom = time = options</li>
+          </ul>
+        </div>
+        <div class="str-item">
+          <h3>6. Sustainable intensity</h3>
+          <ul>
+            <li>Ultra-marathon, not a sprint</li>
+            <li>Protect non-negotiables: sleep, family, exercise</li>
+            <li>HRV drops = signal to pull back</li>
+            <li>Hustle culture → burnout · Strategic effort → sustainable compounding</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="connector">↓</div>
+
+<!-- DAILY -->
+<div class="section-title">Daily — 6 Tactical Domains</div>
+<div class="layer">
+  <div class="layer-label">Daily</div>
+  <div class="layer-content">
+    <div class="card tac">
+      <span class="card-label">6 Tactical Domains — the daily work</span>
+      <div class="tac-grid">
+        <div class="tac-item">
+          <h3>1. Exercise · 6–8h/week</h3>
+          <ul>
+            <li>Stability · fall prevention</li>
+            <li>Strength · bone density, muscle mass</li>
+            <li>Aerobic efficiency · Zone 2, VO2max intervals</li>
+            <li>Anaerobic capacity · explosive power, sport ability</li>
+          </ul>
+        </div>
+        <div class="tac-item">
+          <h3>2. Nutrition</h3>
+          <ul>
+            <li>Protein protocol · 160g/day</li>
+            <li>Optimal body composition</li>
+            <li>Lean mass · sustained energy</li>
+          </ul>
+        </div>
+        <div class="tac-item">
+          <h3>3. Sleep</h3>
+          <ul>
+            <li>7–8h/nacht</li>
+            <li>&gt;85% efficiency</li>
+            <li>Deep sleep &gt;15% · REM &gt;20%</li>
+            <li>HRV tracking · restoration</li>
+          </ul>
+        </div>
+        <div class="tac-item">
+          <h3>4. Medication &amp; Supplements</h3>
+          <ul>
+            <li>Supplements stack</li>
+            <li>Bloedtesten 2× per jaar</li>
+            <li>Review &amp; adjust</li>
+          </ul>
+        </div>
+        <div class="tac-item">
+          <h3>5. Emotional &amp; Mental health</h3>
+          <ul>
+            <li>Diepe relaties versterken</li>
+            <li>Stressmanagement · HRV bewaking</li>
+            <li>Reflectie &amp; dankbaarheid (daily)</li>
+            <li>Mindfulness · Breathwork</li>
+            <li>Therapy / coaching</li>
+          </ul>
+        </div>
+        <div class="tac-item">
+          <h3>6. Financial Comfort &amp; Legacy</h3>
+          <ul>
+            <li>Vermogen &amp; groei · netto rendement</li>
+            <li>Cashflow &amp; liquiditeit</li>
+            <li>Beleggingsstrategie (IPT/VAPZ)</li>
+            <li>Financial independence · FIRE 2045</li>
+            <li>Testament &amp; successieplanning</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="connector">↓</div>
+
+<!-- REVIEW CADENCE -->
+<div class="section-title">Review Cadence</div>
+<p style="font-size:13px; color:var(--text-tertiary); margin-bottom:14px; margin-left:32px;">Zijn de tactics aligned met de strategie? Is de strategie nog dienend aan de objectives?</p>
+<div class="layer">
+  <div class="layer-label">Review</div>
+  <div class="layer-content">
+    <div style="flex:1;">
+      <div class="rc-grid">
+
+        <div class="rc-item rc-daily">
+          <h3>☀️ Daily check-in</h3>
+          <span class="rc-sub">Elke dag · ~5 min</span>
+          <span class="rc-badge">Tactic level</span>
+          <ul>
+            <li>WHOOP · HRV, slaapscore, recovery</li>
+            <li>Beweging ingepland?</li>
+            <li>Voeding on track?</li>
+            <li>Reflectie · intentie voor de dag</li>
+          </ul>
+          <div class="note-box">Kleine consistentie, elke dag — compound effect in actie.</div>
+        </div>
+
+        <div class="rc-item rc-weekly">
+          <h3>📋 Weekly review</h3>
+          <span class="rc-sub">Zondag · ~30 min</span>
+          <span class="rc-badge">Tactic level</span>
+          <ul>
+            <li>Exercise · trainingen voltooid?</li>
+            <li>Nutrition · proteïne target gehaald?</li>
+            <li>Sleep · gemiddelde score, HRV trend</li>
+            <li>Supplements · routine gevolgd?</li>
+            <li>Emotioneel · hoe zat ik erin?</li>
+            <li>Financieel · cashflow, open acties</li>
+            <li>Red/Yellow KPIs → actie volgende week</li>
+          </ul>
+        </div>
+
+        <div class="rc-item rc-quarterly">
+          <h3>🔍 Quarterly review</h3>
+          <span class="rc-sub">Per kwartaal · ~2 uur</span>
+          <span class="rc-badge">Strategy level</span>
+          <ul>
+            <li>VO2max, kracht, gewicht, HRV trend</li>
+            <li>Bloedtesten evalueren</li>
+            <li>Supplement stack herzien</li>
+            <li>Netto vermogen update</li>
+            <li>Portfolio herbalancering</li>
+            <li>FIRE 2045 voortgang</li>
+            <li>H³ Family · hoe groeien de kinderen?</li>
+            <li>Zijn de 6 principles nog de juiste?</li>
+          </ul>
+        </div>
+
+        <div class="rc-item rc-annual">
+          <h3>🧭 Annual review</h3>
+          <span class="rc-sub">Jaarlijks · halve dag</span>
+          <span class="rc-badge">Objective level</span>
+          <ul>
+            <li>Volledige health metrics review</li>
+            <li>Zijn de 6 principles nog de juiste?</li>
+            <li>Tactics herontwerpen indien nodig</li>
+            <li>Jaarlijks rendement · passief inkomen</li>
+            <li>Testament &amp; successieplanning review</li>
+            <li>Legacy essay / video bijgewerkt?</li>
+            <li>Brief aan de kinderen geschreven?</li>
+          </ul>
+          <div class="note-box">Zoom volledig uit — ben ik nog op weg naar "kicking ass in my nineties"?</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Frederick Jonckheere · Longevity Framework · Why → What → How → Daily → Review
+</div>
+
+</body>
+</html>
